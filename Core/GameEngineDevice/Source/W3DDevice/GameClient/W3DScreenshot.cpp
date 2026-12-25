@@ -20,6 +20,7 @@
 #include "Common/GlobalData.h"
 #include "GameClient/GameText.h"
 #include "GameClient/InGameUI.h"
+#include "Lib/PathUtil.h"
 #include "WW3D2/dx8wrapper.h"
 #include "WW3D2/surfaceclass.h"
 #include "WWLib/mpsc_intrusive_queue.h"
@@ -77,7 +78,12 @@ static void screenshotThreadFunc(ScreenshotThreadData* data)
 	// to keep the user data root folder tidy.
 	char pathname[_MAX_PATH];
 	strlcpy(pathname, data->userDataDirectory, ARRAY_SIZE(pathname));
-	strlcat(pathname, "Screenshots\\", ARRAY_SIZE(pathname));
+	// GeneralsX @bugfix sam27697 25/12/2026 Append the native path separator. A backslash is an ordinary
+	// file name character outside Windows, so the folder was created as "Screenshots\" and every
+	// screenshot was written next to it as "Screenshots\sshot_....jpg" (issue #524).
+	const char nativeSeparator[] = { getNativePathSeparator(), '\0' };
+	strlcat(pathname, "Screenshots", ARRAY_SIZE(pathname));
+	strlcat(pathname, nativeSeparator, ARRAY_SIZE(pathname));
 #ifdef _WIN32
 	CreateDirectory(pathname, nullptr);
 #else
